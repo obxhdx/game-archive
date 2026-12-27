@@ -66,25 +66,29 @@ nav { position: sticky; top: 0; z-index: 2; display: flex; overflow-x: auto; scr
 nav::-webkit-scrollbar { display: none; }
 nav button { flex: none; min-height: 46px; padding: 0 12px; border: 0; background: var(--page); color: var(--ink); font-weight: 700; font-size: 19px; }
 nav button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.choose { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; }
+.choose { display: flex; gap: 8px; align-items: center; padding: 12px 16px; }
 .choose select { flex: 0 1 138px; min-width: 0; height: 44px; padding: 0 8px; border: 1px solid var(--ink); background: var(--page); color: var(--ink); }
-#count { font-size: 15px; color: var(--quiet); }
-.row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px 16px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+#count { flex: none; font-size: 15px; color: var(--quiet); }
+/* Every row is as high as every other, whatever its cover, title and score, so that nothing moves
+   from one system to another. Its text is five lines: what the title leaves is the description's. */
+.row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 14px; align-items: start; height: 149px; padding: 14px 16px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .cover { display: block; width: 100%; height: auto; }
 .none { display: block; border: 1px solid var(--line); }
 .cover.none { aspect-ratio: 3 / 4; }
-.about, .name, .row .facts { display: block; min-width: 0; }
+.row img.cover { height: 120px; object-fit: contain; object-position: left top; }
+.about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; min-width: 0; max-height: 120px; overflow: hidden; }
+.lines, .name, .row .facts, .short { display: block; min-width: 0; }
 .name { font-weight: 700; font-size: 23px; line-height: 1.05; }
 .row .facts { margin-top: 3px; font-size: 14px; font-weight: 600; color: var(--quiet); }
-.short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin-top: 4px; font-size: 15px; line-height: 1.35; color: var(--words); }
-.row .score { font-size: 40px; line-height: 0.85; color: var(--score); }
+.short { margin-top: 4px; font-size: 15px; line-height: 1.35; color: var(--words); }
+.row .score { min-width: 51px; font-size: 40px; font-variant-numeric: tabular-nums; line-height: 0.85; text-align: right; color: var(--score); }
 #none { padding: 24px 16px; }
 #none p { margin: 0 0 12px; }
 #none button { min-height: 44px; padding: 0 16px; border: 0; background: var(--ink); color: var(--page); font-weight: 600; }
 
-/* One game: over the list on a phone */
-article { display: none; }
-.opened article.shown { display: block; position: fixed; inset: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; background: var(--page); }
+/* One game, or its screenshots: over the list on a phone */
+article, section { display: none; }
+.opened article.shown, .opened section.shown { display: block; position: fixed; inset: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; background: var(--page); }
 article > header { padding: 6px 16px 18px; background: var(--accent); color: var(--on-accent); }
 .back { min-height: 44px; padding: 0 8px 0 0; border: 0; background: none; color: var(--on-accent); font-weight: 600; }
 .heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; padding-top: 8px; }
@@ -92,9 +96,14 @@ h2 { margin: 0; font-size: 44px; line-height: 0.95; text-wrap: balance; outline:
 .heading .score { font-size: 84px; line-height: 0.75; color: var(--score-on-accent); }
 article .facts { display: flex; justify-content: space-between; gap: 16px; margin: 12px 0 0; font-weight: 500; }
 .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: var(--page); }
-.shots > * { display: block; width: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated; }
-.shots.gba > * { aspect-ratio: 3 / 2; }
-.shots.gb > * { aspect-ratio: 10 / 9; }
+.shots img, .shots .none, .wall img { display: block; width: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated; }
+.gba img, .gba .none { aspect-ratio: 3 / 2; }
+.gb img, .gb .none { aspect-ratio: 10 / 9; }
+.fit { object-fit: contain; background: #000000; }
+.shots .soft, .wall .soft, .wall [aria-pressed="false"] img { image-rendering: auto; }
+.more { position: relative; display: block; }
+.more span { position: absolute; right: 0; bottom: 0; padding: 4px 10px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 600; }
+.more:focus-visible, .wall button:focus-visible { z-index: 1; outline-offset: -3px; }
 .whole { display: flex; flex-wrap: wrap; gap: 20px 24px; align-items: flex-start; padding: 18px 16px 40px; }
 .whole > .cover { flex: 0 0 auto; width: 132px; }
 dl { flex: 1 1 180px; min-width: 0; display: grid; gap: 8px; margin: 0; }
@@ -103,16 +112,24 @@ dd { margin: 0; font-weight: 600; }
 .words { flex: 1 1 100%; max-width: 64ch; font-size: 17px; }
 .words p { margin: 0 0 12px; }
 .words p:last-child { margin: 0; }
-.links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
-.links a { display: flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--ink); color: var(--ink); font-weight: 600; text-decoration: none; }
-.links .video { background: var(--ink); color: var(--page); }
+.links { margin: 0; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--ink); color: var(--ink); font-weight: 600; text-decoration: none; }
+
+/* A game's screenshots: small ones, and the large one takes a whole line in its place */
+.bar { position: sticky; top: 0; z-index: 2; padding: 6px 16px 0; background: var(--accent); }
+section > header { padding: 8px 16px 18px; background: var(--accent); color: var(--on-accent); }
+section .facts { margin: 12px 0 0; font-weight: 500; }
+.wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 2px; }
+.wall button { display: block; min-width: 0; padding: 0; border: 0; background: none; scroll-margin: 52px 0 2px; }
+.wall [aria-pressed="true"] { grid-column: 1 / -1; }
+@media (min-width: 600px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* On a computer the list and the open game are side by side, and each scrolls by itself. */
 @media (min-width: 900px) {
   body { display: flex; height: 100vh; overflow: hidden; }
   .browse { flex: 1 1 0; overflow-x: hidden; overflow-y: auto; }
   main { flex: 1 1 0; min-width: 0; border-left: 2px solid var(--ink); }
-  article.shown, .opened article.shown { display: block; position: static; height: 100%; overflow-y: auto; }
+  article.shown, section.shown, .opened article.shown, .opened section.shown { display: block; position: static; height: 100%; overflow-y: auto; }
   .opened .row.shown { background: var(--open); }
-  .back { display: none; }
+  article .back { display: none; }
 }

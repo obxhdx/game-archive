@@ -1,12 +1,13 @@
 // Searches, filters and sorts the list, and opens one game at a time. The page holds everything:
-// nothing is loaded from here. A game's link is the page's address with #<game> after it.
+// nothing is loaded from here. A game's link is the page's address with #<game> after it, and its
+// screenshots' is that with /screenshots after it.
 'use strict';
 (() => {
   const one = (query) => document.querySelector(query);
   const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const search = one('#search'), genre = one('#genre'), sort = one('#sort'), list = one('#list');
   const tabs = [...document.querySelectorAll('nav button')];
-  const articles = new Map([...document.querySelectorAll('article')].map((it) => [it.dataset.id, it]));
+  const panels = new Map([...document.querySelectorAll('main > *')].map((it) => [it.dataset.id, it]));
   const games = [...list.children].map((row, place) => {
     const title = plain(row.querySelector('.name').textContent);
     return {
@@ -21,22 +22,35 @@
   const byName = (a, b) => a.name.localeCompare(b.name);
   // The page is made in the order of the ratings, so "best rated" is the order it came in.
   const orders = { best: (a, b) => a.place - b.place, name: byName, year: (a, b) => a.year - b.year || byName(a, b) };
-  let system = '', first = games[0], shown = null, fromList = false;
+  let system = '', first = games[0], shown = null, panel = null, left = 0;
+
+  const large = (button, is) => button.setAttribute('aria-pressed', String(is));
 
   // On a phone nothing is open until a game is chosen. A computer has room for the first one.
   const show = () => {
-    const chosen = games.find((game) => game.id === location.hash.slice(1));
+    const [id, part] = location.hash.slice(1).split('/');
+    const chosen = games.find((game) => game.id === id);
     const game = chosen || first;
+    const next = (chosen && part && panels.get(id + '/' + part)) || (game && panels.get(game.id));
     document.body.classList.toggle('opened', Boolean(chosen));
-    if (game === shown) return;
-    for (const [old, is] of [[shown, false], [game, true]]) {
-      if (!old) continue;
-      old.row.classList.toggle('shown', is);
-      articles.get(old.id).classList.toggle('shown', is);
+    if (game !== shown) {
+      if (shown) shown.row.classList.remove('shown');
+      if (game) game.row.classList.add('shown');
+      shown = game;
     }
-    shown = game;
-    if (game) articles.get(game.id).scrollTop = 0;
+    if (!next || next === panel) return;
+    // Its screenshots are left for the place in the game's page they were opened from.
+    const opens = panel && gameOf(next) === panel, closes = panel && gameOf(panel) === next;
+    if (opens) left = panel.scrollTop;
+    if (panel) panel.classList.remove('shown');
+    next.classList.add('shown');
+    next.scrollTop = closes ? left : 0;
+    const pictures = next.querySelectorAll('.wall button');
+    for (const button of pictures) large(button, pictures.length === 1);
+    panel = next;
   };
+  // The page of the game that a panel of screenshots is of, and nothing for a game's own.
+  const gameOf = (it) => it.matches('section') && panels.get(it.dataset.id.split('/')[0]);
 
   const choose = () => {
     const words = plain(search.value.trim());
@@ -73,19 +87,34 @@
     choose();
   });
 
-  // The browser's Back button closes a game. So does this one, also for a link opened directly.
+  // The browser's Back button closes the screenshots, and then the game. So does the page's own, also
+  // for a link opened directly: each place in the browser's history knows the one it was opened from.
+  if (!history.state) history.replaceState({ from: null }, '');
   const close = () => {
-    if (fromList) { history.back(); return; }
-    history.replaceState(null, '', location.pathname + location.search);
-    show();
+    const game = gameOf(panel), up = game ? '#' + game.dataset.id : '';
+    if (history.state && history.state.from === up) { history.back(); return; }
+    history.replaceState({ from: null }, '', up || location.pathname + location.search);
+    moved();
   };
-  one('main').addEventListener('click', (event) => { if (event.target.closest('.back')) close(); });
-  addEventListener('hashchange', (event) => {
-    fromList = !new URL(event.oldURL).hash;
-    const before = shown;
+  const moved = () => {
+    const before = shown, was = panel;
     show();
-    if (document.body.classList.contains('opened')) articles.get(shown.id).querySelector('h2').focus({ preventScroll: true });
-    else if (before) before.row.focus({ preventScroll: true });
+    const opened = document.body.classList.contains('opened');
+    const at = !opened ? before && before.row
+      : was && gameOf(was) === panel ? panel.querySelector('.more') : panel.querySelector('h2');
+    if (at) at.focus({ preventScroll: true });
+  };
+  one('main').addEventListener('click', (event) => {
+    if (event.target.closest('.back')) { close(); return; }
+    const picture = event.target.closest('.wall button');
+    if (!picture) return;
+    const grows = picture.getAttribute('aria-pressed') === 'false';
+    for (const button of picture.parentElement.children) large(button, grows && button === picture);
+    picture.scrollIntoView({ block: 'nearest' });
+  });
+  addEventListener('hashchange', (event) => {
+    if (!history.state) history.replaceState({ from: new URL(event.oldURL).hash }, '');
+    moved();
   });
   choose();
 })();
