@@ -1,0 +1,112 @@
+/* Game Archive. Every colour is one of these, light first and then dark. */
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --ink: #141414;
+  --accent: #d0021b;
+  --quiet: #4a4a4a;
+  --words: #333333;
+  --line: #c9c9c9;
+  --hint: #5c5c5c;
+  --open: #ffe9ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #000000;
+    --ink: #f2f2f2;
+    --accent: #2fe56b;
+    --quiet: #b8b8b8;
+    --words: #d6d6d6;
+    --line: #333333;
+    --hint: #b0b0b0;
+    --open: #0a2a14;
+  }
+}
+
+/* The second file of each pair has the letters of other languages, and loads only for them. */
+@font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(fonts/barlow-400.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(fonts/barlow-400-ext.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(fonts/barlow-500.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(fonts/barlow-500-ext.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(fonts/barlow-600.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(fonts/barlow-600-ext.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url(fonts/barlow-condensed-700.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url(fonts/barlow-condensed-700-ext.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: swap; src: url(fonts/barlow-condensed-800.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: swap; src: url(fonts/barlow-condensed-800-ext.woff2) format("woff2"); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1E9F, U+1EF2-1EFF; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.45 Barlow, "Helvetica Neue", Arial, sans-serif;
+}
+button, input, select { font: inherit; border-radius: 0; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.row:focus-visible, nav button:focus-visible { outline-offset: -3px; }
+h1, h2, nav button, .name, .score { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 800; }
+[hidden] { display: none !important; }
+
+/* The list */
+.browse { min-width: 0; }
+.browse > header { padding: 14px 16px 16px; background: var(--accent); color: var(--page); }
+h1 { margin: 0 0 10px; font-size: 60px; line-height: 0.9; }
+#search { display: block; width: 100%; height: 48px; padding: 0 14px; border: 0; background: var(--page); color: var(--ink); font-size: 17px; -webkit-appearance: none; appearance: none; }
+#search::placeholder { color: var(--hint); opacity: 1; }
+nav { position: sticky; top: 0; z-index: 2; display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 8px; background: var(--page); border-bottom: 2px solid var(--ink); }
+nav::-webkit-scrollbar { display: none; }
+nav button { flex: none; min-height: 46px; padding: 0 12px; border: 0; background: var(--page); color: var(--ink); font-weight: 700; font-size: 19px; }
+nav button[aria-pressed="true"] { background: var(--accent); color: var(--page); }
+.choose { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; }
+.choose select { flex: 0 1 138px; min-width: 0; height: 44px; padding: 0 8px; border: 1px solid var(--ink); background: var(--page); color: var(--ink); }
+#count { font-size: 15px; color: var(--quiet); }
+.row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px 16px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.cover { display: block; width: 100%; height: auto; }
+.none { display: block; border: 1px solid var(--line); }
+.cover.none { aspect-ratio: 3 / 4; }
+.about, .name, .row .facts { display: block; min-width: 0; }
+.name { font-weight: 700; font-size: 23px; line-height: 1.05; }
+.row .facts { margin-top: 3px; font-size: 14px; font-weight: 600; color: var(--quiet); }
+.short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin-top: 4px; font-size: 15px; line-height: 1.35; color: var(--words); }
+.row .score { font-size: 40px; line-height: 0.85; color: var(--accent); }
+#none { padding: 24px 16px; }
+#none p { margin: 0 0 12px; }
+#none button { min-height: 44px; padding: 0 16px; border: 0; background: var(--ink); color: var(--page); font-weight: 600; }
+
+/* One game: over the list on a phone */
+article { display: none; }
+.opened article.shown { display: block; position: fixed; inset: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; background: var(--page); }
+article > header { padding: 6px 16px 18px; background: var(--accent); color: var(--page); }
+.back { min-height: 44px; padding: 0 8px 0 0; border: 0; background: none; color: var(--page); font-weight: 600; }
+.heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; padding-top: 8px; }
+h2 { margin: 0; font-size: 44px; line-height: 0.95; text-wrap: balance; outline: none; }
+.heading .score { font-size: 84px; line-height: 0.75; }
+article .facts { display: flex; justify-content: space-between; gap: 16px; margin: 12px 0 0; font-weight: 500; }
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: var(--page); }
+.shots > * { display: block; width: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated; }
+.shots.gba > * { aspect-ratio: 3 / 2; }
+.shots.gb > * { aspect-ratio: 10 / 9; }
+.whole { display: flex; flex-wrap: wrap; gap: 20px 24px; align-items: flex-start; padding: 18px 16px 40px; }
+.whole > .cover { flex: 0 0 auto; width: 132px; }
+dl { flex: 1 1 180px; min-width: 0; display: grid; gap: 8px; margin: 0; }
+dt { font-size: 14px; color: var(--quiet); }
+dd { margin: 0; font-weight: 600; }
+.words { flex: 1 1 100%; max-width: 64ch; font-size: 17px; }
+.words p { margin: 0 0 12px; }
+.words p:last-child { margin: 0; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.links a { display: flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--ink); color: var(--ink); font-weight: 600; text-decoration: none; }
+.links .video { background: var(--ink); color: var(--page); }
+
+/* On a computer the list and the open game are side by side, and each scrolls by itself. */
+@media (min-width: 900px) {
+  body { display: flex; height: 100vh; overflow: hidden; }
+  .browse { flex: 1 1 0; overflow-x: hidden; overflow-y: auto; }
+  main { flex: 1 1 0; min-width: 0; border-left: 2px solid var(--ink); }
+  article.shown, .opened article.shown { display: block; position: static; height: 100%; overflow-y: auto; }
+  .opened .row.shown { background: var(--open); }
+  .back { display: none; }
+}
