@@ -4,6 +4,9 @@
   --page: #ffffff;
   --ink: #141414;
   --accent: #d0021b;
+  --on-accent: #ffffff;
+  --score: #d0021b;
+  --score-on-accent: #ffffff;
   --quiet: #4a4a4a;
   --words: #333333;
   --line: #c9c9c9;
@@ -14,12 +17,15 @@
   :root {
     --page: #000000;
     --ink: #f2f2f2;
-    --accent: #2fe56b;
+    --accent: #8c0f1b;
+    --on-accent: #f2f2f2;
+    --score: #a8a8a8;
+    --score-on-accent: #a8a8a8;
     --quiet: #b8b8b8;
     --words: #d6d6d6;
     --line: #333333;
     --hint: #b0b0b0;
-    --open: #0a2a14;
+    --open: #2b090d;
   }
 }
 
@@ -52,14 +58,14 @@ h1, h2, nav button, .name, .score { font-family: "Barlow Condensed", "Arial Narr
 
 /* The list */
 .browse { min-width: 0; }
-.browse > header { padding: 14px 16px 16px; background: var(--accent); color: var(--page); }
+.browse > header { padding: 14px 16px 16px; background: var(--accent); color: var(--on-accent); }
 h1 { margin: 0 0 10px; font-size: 60px; line-height: 0.9; }
 #search { display: block; width: 100%; height: 48px; padding: 0 14px; border: 0; background: var(--page); color: var(--ink); font-size: 17px; -webkit-appearance: none; appearance: none; }
 #search::placeholder { color: var(--hint); opacity: 1; }
 nav { position: sticky; top: 0; z-index: 2; display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 8px; background: var(--page); border-bottom: 2px solid var(--ink); }
 nav::-webkit-scrollbar { display: none; }
 nav button { flex: none; min-height: 46px; padding: 0 12px; border: 0; background: var(--page); color: var(--ink); font-weight: 700; font-size: 19px; }
-nav button[aria-pressed="true"] { background: var(--accent); color: var(--page); }
+nav button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .choose { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; }
 .choose select { flex: 0 1 138px; min-width: 0; height: 44px; padding: 0 8px; border: 1px solid var(--ink); background: var(--page); color: var(--ink); }
 #count { font-size: 15px; color: var(--quiet); }
@@ -71,7 +77,7 @@ nav button[aria-pressed="true"] { background: var(--accent); color: var(--page);
 .name { font-weight: 700; font-size: 23px; line-height: 1.05; }
 .row .facts { margin-top: 3px; font-size: 14px; font-weight: 600; color: var(--quiet); }
 .short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin-top: 4px; font-size: 15px; line-height: 1.35; color: var(--words); }
-.row .score { font-size: 40px; line-height: 0.85; color: var(--accent); }
+.row .score { font-size: 40px; line-height: 0.85; color: var(--score); }
 #none { padding: 24px 16px; }
 #none p { margin: 0 0 12px; }
 #none button { min-height: 44px; padding: 0 16px; border: 0; background: var(--ink); color: var(--page); font-weight: 600; }
@@ -79,11 +85,11 @@ nav button[aria-pressed="true"] { background: var(--accent); color: var(--page);
 /* One game: over the list on a phone */
 article { display: none; }
 .opened article.shown { display: block; position: fixed; inset: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; background: var(--page); }
-article > header { padding: 6px 16px 18px; background: var(--accent); color: var(--page); }
-.back { min-height: 44px; padding: 0 8px 0 0; border: 0; background: none; color: var(--page); font-weight: 600; }
+article > header { padding: 6px 16px 18px; background: var(--accent); color: var(--on-accent); }
+.back { min-height: 44px; padding: 0 8px 0 0; border: 0; background: none; color: var(--on-accent); font-weight: 600; }
 .heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; padding-top: 8px; }
 h2 { margin: 0; font-size: 44px; line-height: 0.95; text-wrap: balance; outline: none; }
-.heading .score { font-size: 84px; line-height: 0.75; }
+.heading .score { font-size: 84px; line-height: 0.75; color: var(--score-on-accent); }
 article .facts { display: flex; justify-content: space-between; gap: 16px; margin: 12px 0 0; font-weight: 500; }
 .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: var(--page); }
 .shots > * { display: block; width: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated; }
