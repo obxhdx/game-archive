@@ -31,6 +31,16 @@
   const opened = () => document.body.classList.contains('opened');
   const large = (button, is) => button.setAttribute('aria-pressed', String(is));
 
+  // A title too long for the place that the style keeps for it is made smaller, so that nothing below
+  // it moves from one game to another. On a phone the style keeps none, and a title is as it comes.
+  const fit = () => {
+    const title = panel && panel.querySelector('.heading h2');
+    if (!title) return;
+    title.style.fontSize = '';
+    const heading = title.parentElement, room = parseFloat(getComputedStyle(heading).minHeight);
+    for (let size = 42; room && heading.offsetHeight > room && size >= 20; size -= 2) title.style.fontSize = size + 'px';
+  };
+
   // On a phone nothing is open until a game is chosen. A computer has room for the first one.
   const show = () => {
     const [id, part] = here.split('/');
@@ -53,7 +63,10 @@
     const pictures = next.querySelectorAll('.wall button');
     for (const button of pictures) large(button, pictures.length === 1);
     panel = next;
+    fit();
   };
+  addEventListener('resize', fit);
+  document.fonts.ready.then(fit);
   // The page of the game that a panel of screenshots is of, and nothing for a game's own.
   const gameOf = (it) => it.matches('section') && panels.get(it.dataset.id.split('/')[0]);
 
@@ -97,10 +110,16 @@
   // The browser's Back button closes the screenshots, and then the game. So does the page's own, also
   // for a link opened directly: each place in the browser's history knows the one it was opened from.
   if (!history.state) history.replaceState({ from: null }, '');
+  let leaving = false; // The browser goes back a moment later, and a second Back would leave the page.
   const close = () => {
+    if (leaving) return;
     settle();
     const game = gameOf(panel), up = game ? '#' + game.dataset.id : '';
-    if (history.state && history.state.from === up) { history.back(); return; }
+    if (history.state && history.state.from === up) {
+      leaving = true;
+      history.back();
+      return;
+    }
     history.replaceState({ from: null }, '', up || location.pathname + location.search);
     here = up.slice(1);
     moved();
@@ -126,6 +145,7 @@
   });
   addEventListener('hashchange', (event) => {
     clearTimeout(late);
+    leaving = false;
     here = location.hash.slice(1);
     if (!history.state) history.replaceState({ from: new URL(event.oldURL).hash }, '');
     moved();
@@ -171,6 +191,13 @@
     }
     if (event.shiftKey || event.target.closest('select')) return;
     const covered = opened() && !gameOf(panel);
+    // Esc is the page's own Back, where there is one. In the search box it empties it.
+    if (event.key === 'Escape' && !event.repeat && event.target !== search
+      && opened() && (gameOf(panel) || !wide.matches)) {
+      event.preventDefault();
+      close();
+      return;
+    }
     const steps = wide.matches ? { ArrowUp: -1, ArrowDown: 1 } : covered ? { ArrowLeft: -1, ArrowRight: 1 } : {};
     if (!steps[event.key]) return;
     event.preventDefault();
