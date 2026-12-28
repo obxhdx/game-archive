@@ -22,13 +22,18 @@
   const byName = (a, b) => a.name.localeCompare(b.name);
   // The page is made in the order of the ratings, so "best rated" is the order it came in.
   const orders = { best: (a, b) => a.place - b.place, name: byName, year: (a, b) => a.year - b.year || byName(a, b) };
-  let system = '', first = games[0], shown = null, panel = null, left = 0;
+  let system = '', listed = [], first = games[0], shown = null, panel = null, left = 0;
+  // What is open: the address after its #. The arrow keys run ahead of the browser's, see `settle`.
+  let here = location.hash.slice(1), late = 0;
+  // Whether a key opened the game, not a tap on its row: the list may then be somewhere else.
+  let strayed = false;
 
+  const opened = () => document.body.classList.contains('opened');
   const large = (button, is) => button.setAttribute('aria-pressed', String(is));
 
   // On a phone nothing is open until a game is chosen. A computer has room for the first one.
   const show = () => {
-    const [id, part] = location.hash.slice(1).split('/');
+    const [id, part] = here.split('/');
     const chosen = games.find((game) => game.id === id);
     const game = chosen || first;
     const next = (chosen && part && panels.get(id + '/' + part)) || (game && panels.get(game.id));
@@ -63,6 +68,7 @@
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.s === system));
     one('#count').textContent = found.length + (found.length === 1 ? ' game' : ' games');
     one('#none').hidden = found.length > 0;
+    listed = found;
     first = found[0] || first;
     show();
   };
@@ -82,28 +88,34 @@
   search.addEventListener('input', choose);
   genre.addEventListener('change', chooseAgain);
   sort.addEventListener('change', chooseAgain);
-  one('#clear').addEventListener('click', () => {
+  const clear = () => {
     search.value = genre.value = system = '';
     choose();
-  });
+  };
+  one('#clear').addEventListener('click', clear);
 
   // The browser's Back button closes the screenshots, and then the game. So does the page's own, also
   // for a link opened directly: each place in the browser's history knows the one it was opened from.
   if (!history.state) history.replaceState({ from: null }, '');
   const close = () => {
+    settle();
     const game = gameOf(panel), up = game ? '#' + game.dataset.id : '';
     if (history.state && history.state.from === up) { history.back(); return; }
     history.replaceState({ from: null }, '', up || location.pathname + location.search);
+    here = up.slice(1);
     moved();
   };
+  // The browser has put the list back where it was by now, so its row is brought into sight last.
   const moved = () => {
     const before = shown, was = panel;
     show();
-    const opened = document.body.classList.contains('opened');
-    const at = !opened ? before && before.row
+    const at = !opened() ? before && before.row
       : was && gameOf(was) === panel ? panel.querySelector('.more') : panel.querySelector('h2');
     if (at) at.focus({ preventScroll: true });
+    if (strayed) (opened() ? shown : before).row.scrollIntoView({ block: 'nearest' });
+    strayed = strayed && opened();
   };
+  list.addEventListener('click', () => { strayed = false; });
   one('main').addEventListener('click', (event) => {
     if (event.target.closest('.back')) { close(); return; }
     const picture = event.target.closest('.wall button');
@@ -113,8 +125,56 @@
     picture.scrollIntoView({ block: 'nearest' });
   });
   addEventListener('hashchange', (event) => {
+    clearTimeout(late);
+    here = location.hash.slice(1);
     if (!history.state) history.replaceState({ from: new URL(event.oldURL).hash }, '');
     moved();
+  });
+
+  // The arrow keys go through the list as it is now: up and down where it is beside the open game,
+  // left and right where the game covers it. A menu keeps its own, and so does the browser (Cmd+Left).
+  const wide = matchMedia('(min-width: 900px)'); // As in the style.
+  const step = (by) => {
+    const at = opened() ? listed.indexOf(shown) : -1;
+    const next = listed[at < 0 ? 0 : at + by];
+    if (!next) return;
+    here = next.id;
+    strayed = true;
+    moved();
+    clearTimeout(late);
+    late = setTimeout(settle, 200);
+  };
+  // The address follows when the keys rest, because Safari refuses more than 100 changes in 10
+  // seconds, which a key held down makes. It takes the place of the last one: Back undoes no step.
+  const settle = () => {
+    clearTimeout(late);
+    if (location.hash.slice(1) !== here) history.replaceState(history.state, '', '#' + here);
+  };
+  // The Konami code opens any game of the whole page, whatever the list was showing.
+  const code = 'arrowup arrowup arrowdown arrowdown arrowleft arrowright arrowleft arrowright b a';
+  const surprise = () => {
+    const others = games.filter((game) => game.id !== here);
+    const game = others[crypto.getRandomValues(new Uint32Array(1))[0] % others.length];
+    clear();
+    settle();
+    strayed = true;
+    location.hash = game.id;
+  };
+  let keys = [];
+  addEventListener('keydown', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+    keys = [...keys, event.key.toLowerCase()].slice(-10);
+    if (keys.join(' ') === code) {
+      event.preventDefault();
+      surprise();
+      return;
+    }
+    if (event.shiftKey || event.target.closest('select')) return;
+    const covered = opened() && !gameOf(panel);
+    const steps = wide.matches ? { ArrowUp: -1, ArrowDown: 1 } : covered ? { ArrowLeft: -1, ArrowRight: 1 } : {};
+    if (!steps[event.key]) return;
+    event.preventDefault();
+    step(steps[event.key]);
   });
   choose();
 })();
